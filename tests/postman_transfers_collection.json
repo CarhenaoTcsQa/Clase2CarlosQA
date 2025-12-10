@@ -1,0 +1,76 @@
+{
+  "info": {
+    "name": "Transfers Tests - Clase2",
+    "_postman_id": "c1a2b3d4-0000-4000-8000-000000000001",
+    "description": "Colección con 15 casos de prueba de transferencias para API local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Case 1 - Path feliz",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-100\",\n  \"destino\": \"ACCT-DST-200\",\n  \"monto\": 10000,\n  \"moneda\": \"COP\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/transferencias/transferir", "host": ["{{baseUrl}}"], "path": ["api","transferencias","transferir"] },
+        "description": "Esperado: 200 OK; débito de 10000; historial 'exitosa'"
+      }
+    },
+    {
+      "name": "Case 2 - Exceder límite diario",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-101\",\n  \"destino\": \"ACCT-DST-201\",\n  \"monto\": 2000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 403/400 'Límite diario excedido'" }
+    },
+    {
+      "name": "Case 3 - Exceder límite mensual",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-102\",\n  \"destino\": \"ACCT-DST-202\",\n  \"monto\": 200000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 403/400 'Límite mensual excedido'" }
+    },
+    {
+      "name": "Case 4 - Saldo insuficiente",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-103\",\n  \"destino\": \"ACCT-DST-203\",\n  \"monto\": 1000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 402/400 'Saldo insuficiente'" }
+    },
+    {
+      "name": "Case 5 - OTP inválido para monto alto",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-104\",\n  \"destino\": \"ACCT-DST-204\",\n  \"monto\": 1500000,\n  \"otp\": \"123456\"\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 401/400 'OTP inválido'" }
+    },
+    {
+      "name": "Case 6 - Horario mantenimiento",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-105\",\n  \"destino\": \"ACCT-DST-205\",\n  \"monto\": 5000,\n  \"timestamp\": \"2025-12-10T01:30:00\"\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 503/409 'Mantenimiento programado'" }
+    },
+    {
+      "name": "Case 7 - Cuenta destino inválida",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-106\",\n  \"destino\": \"ACCT-UNKNOWN-999\",\n  \"monto\": 1000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 404/400 'Cuenta destino no encontrada'" }
+    },
+    {
+      "name": "Case 8 - Transferencia mínima $0.01",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-107\",\n  \"destino\": \"ACCT-DST-207\",\n  \"monto\": 0.01\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 200 OK si soportado; débito $0.01" }
+    },
+    {
+      "name": "Case 9 - Monto negativo",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-108\",\n  \"destino\": \"ACCT-DST-208\",\n  \"monto\": -1000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 400 'Monto inválido'" }
+    },
+    {
+      "name": "Case 10 - Decimales excesivos",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-109\",\n  \"destino\": \"ACCT-DST-209\",\n  \"monto\": 100.1234\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 400 o normalizar a 2 decimales según política" }
+    },
+    {
+      "name": "Case 11 - Concurrencia: 2 transfers simultáneas",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-110\",\n  \"destino\": \"ACCT-DST-210\",\n  \"monto\": 30000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 1 success, 1 fail por saldo insuficiente (ejecutar 2 requests concurrentes)" }
+    },
+    {
+      "name": "Case 12 - Cuenta origen bloqueada",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-111\",\n  \"destino\": \"ACCT-DST-212\",\n  \"monto\": 100\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 403 'Cuenta bloqueada'" }
+    },
+    {
+      "name": "Case 13 - Origen = Destino",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-112\",\n  \"destino\": \"ACCT-ORIG-112\",\n  \"monto\": 1000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 400 'Cuenta origen y destino iguales'" }
+    },
+    {
+      "name": "Case 14 - Alta frecuencia / rate-limit",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-113\",\n  \"destino\": \"ACCT-DST-213\",\n  \"monto\": 10\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: 429 después del umbral (ejecutar 12 requests en <1min)" }
+    },
+    {
+      "name": "Case 15 - Reverso/compensación tras fallo destino",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"origen\": \"ACCT-ORIG-114\",\n  \"destino\": \"ACCT-DST-214\",\n  \"monto\": 20000\n}" }, "url": { "raw": "{{baseUrl}}/api/transferencias/transferir" }, "description": "Esperado: rollback o estado 'pendiente/compensación' y notificación al equipo" }
+    }
+  ]
+}
