@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "Bureau Tests - Clase2",
+    "_postman_id": "b776c2f8-0000-4000-8000-000000000000",
+    "description": "Colección con 15 casos de prueba para POST /api/bureau/consultar (local)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Case 1 - Path feliz (cliente con buen historial)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 123\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar", "host": ["{{baseUrl}}"], "path": ["api","bureau","consultar"] },
+        "description": "Esperado: 200 con campos score, deudas_activas. Prioridad: Alta. Datos: cliente_id=123"
+      }
+    },
+    {
+      "name": "Case 2 - Cliente con deudas activas",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1002\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 200 con deudas_activas>0. Prioridad: Alta. Datos: cliente_id=1002"
+      }
+    },
+    {
+      "name": "Case 3 - Cliente en lista de riesgo CIFIN",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1003\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 200 con mensaje/risk flag indicando CIFIN. Prioridad: Alta. Datos: cliente_id=1003"
+      }
+    },
+    {
+      "name": "Case 4 - Documento inválido (formato)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": \"ABC\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 422 validación. Prioridad: Alta. Datos: cliente_id='ABC' (string inválido)"
+      }
+    },
+    {
+      "name": "Case 5 - Documento faltante",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 422 validación (cliente_id requerido). Prioridad: Alta. Datos: body vacío"
+      }
+    },
+    {
+      "name": "Case 6 - Servicio caído (503) - simular upstream",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1006\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 502/503 (simular upstream caído). Prioridad: Alta. Nota: requiere mock del upstream para reproducir. Datos: cliente_id=1006"
+      }
+    },
+    {
+      "name": "Case 7 - Timeout 5s (respuesta tardía)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1007\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: timeout en 5s -> 504 o error manejado. Prioridad: Alta. Nota: Postman no fuerza timeout por petición, configurar runner o mock. Datos: cliente_id=1007"
+      }
+    },
+    {
+      "name": "Case 8 - Respuesta inválida / schema corrupted",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1008\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 502/500 por respuesta con schema inválido. Prioridad: Alta. Datos: cliente_id=1008"
+      }
+    },
+    {
+      "name": "Case 9 - Documento duplicado (múltiples registros)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1009\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 200 con records múltiples o flag duplicado. Prioridad: Media/Alta. Datos: cliente_id=1009"
+      }
+    },
+    {
+      "name": "Case 10 - Cliente extranjero (pasaporte)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1010\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 200/204 dependiendo cobertura; marcar sin historial si aplica. Prioridad: Media. Datos: cliente_id=1010 (extranjero)"
+      }
+    },
+    {
+      "name": "Case 11 - Sin historial (cliente nuevo)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1011\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 204 o 200 con tiene_historial=false. Prioridad: Alta. Datos: cliente_id=1011"
+      }
+    },
+    {
+      "name": "Case 12 - Dato parcial (campos null)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1012\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 200 con nulls o 500/502 por normalización. Prioridad: Media. Datos: cliente_id=1012"
+      }
+    },
+    {
+      "name": "Case 13 - Respuesta malformada (no JSON)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1013\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 502/500 por body no-JSON. Prioridad: Alta. Datos: cliente_id=1013"
+      }
+    },
+    {
+      "name": "Case 14 - Rate limiting / 429 desde bureau",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1014\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 429 cuando se exceden límites. Prioridad: Media. Datos: cliente_id=1014. Reproducir con múltiples requests rápidos"
+      }
+    },
+    {
+      "name": "Case 15 - Autenticación inválida/401 (API key missing)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "API-Key", "value": "INVALID" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"cliente_id\": 1015\n}" },
+        "url": { "raw": "{{baseUrl}}/api/bureau/consultar" },
+        "description": "Esperado: 401 desde upstream o desde API. Prioridad: Alta. Datos: cliente_id=1015, header API-Key=INVALID"
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ Write-Output "Base URL: $baseUrl"
 Write-Output "Endpoint: $endpoint"
 
 $cases = @(
-    @{ id=1; scenario='Path feliz (cliente con buen historial)'; payload=@{ cliente_id=1001 }; expect=200; expectKeys=@('score','deudas_activas') ; priority='Alta' },
+    @{ id=1; scenario='Path feliz (cliente con buen historial)'; payload=@{ cliente_id=123 }; expect=200; expectKeys=@('score','deudas_activas') ; priority='Alta' },
     @{ id=2; scenario='Cliente con deudas activas'; payload=@{ cliente_id=1002 }; expect=200; expectKeys=@('deudas_activas'); priority='Alta' },
     @{ id=3; scenario='Cliente en lista de riesgo CIFIN'; payload=@{ cliente_id=1003 }; expect=200; expectKeys=@('mensaje'); priority='Alta' },
     @{ id=4; scenario='Documento inválido (formato)'; payload=@{ cliente_id='ABC' }; expect=422; expectKeys=@(); priority='Alta' },
